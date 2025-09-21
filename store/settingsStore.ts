@@ -1,0 +1,47 @@
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+interface SettingsState {
+  reminderEnabled: boolean;
+  reminderTime: string; // Format: "HH:MM"
+  hapticFeedback: boolean;
+  showEmotionConfidence: boolean;
+  
+  // Actions
+  toggleReminder: () => void;
+  setReminderTime: (time: string) => void;
+  toggleHapticFeedback: () => void;
+  toggleEmotionConfidence: () => void;
+}
+
+export const useSettingsStore = create<SettingsState>()(
+  persist(
+    (set) => ({
+      reminderEnabled: false,
+      reminderTime: "20:00", // Default: 8:00 PM
+      hapticFeedback: true,
+      showEmotionConfidence: true,
+      
+      toggleReminder: () => set((state) => ({ 
+        reminderEnabled: !state.reminderEnabled 
+      })),
+      
+      setReminderTime: (time) => set({ 
+        reminderTime: time 
+      }),
+      
+      toggleHapticFeedback: () => set((state) => ({ 
+        hapticFeedback: !state.hapticFeedback 
+      })),
+      
+      toggleEmotionConfidence: () => set((state) => ({ 
+        showEmotionConfidence: !state.showEmotionConfidence 
+      })),
+    }),
+    {
+      name: 'settings-storage',
+      storage: createJSONStorage(() => AsyncStorage)
+    }
+  )
+);
